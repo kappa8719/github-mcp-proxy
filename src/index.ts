@@ -18,7 +18,8 @@ export default {
     }
 
     const token = url.searchParams.get("token");
-    if (!token) {
+    const authHeader = request.headers.get("Authorization");
+    if (!token && !authHeader) {
       return new Response(JSON.stringify({ error: "missing token" }), {
         status: 401,
         headers: { "Content-Type": "application/json" },
@@ -32,7 +33,11 @@ export default {
         forwardedHeaders.set(key, value);
       }
     }
-    forwardedHeaders.set("Authorization", `Bearer ${token}`);
+    if (token) {
+      forwardedHeaders.set("Authorization", `Bearer ${token}`);
+    } else {
+      forwardedHeaders.set("Authorization", authHeader!);
+    }
 
     // Forward to GitHub MCP server (strip token from query string)
     let upstreamResponse: Response;
